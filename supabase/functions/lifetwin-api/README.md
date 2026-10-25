@@ -35,9 +35,13 @@ override Vault settings. The service-role key is provided by Supabase at
 runtime. See
 [credential entry and updates](../../../docs/backend-credentials.md).
 
-Apply the later `lifetwin_pdf_provider_config` and
-`lifetwin_conversation_provider_config` migrations as well before configuring
-PDF options or `CONVERSATION_PROVIDER`.
+Apply the later `lifetwin_pdf_provider_config` migration before configuring PDF
+options, and `lifetwin_conversation_provider_config` before setting
+`CONVERSATION_PROVIDER`. Set that value to `claude` for conversation turns;
+`PERSONALIZE_PROVIDER=muse` keeps Ideas, coach and recommendations on Muse.
+Claude still requires the person's provider consent. `local` disables
+conversation AI; `muse` is available as an explicit override. Changing this
+setting does not grant consent or change the PDF provider.
 
 The database stores encrypted provider configuration and anonymous aggregate
 provider-call counters only. It stores no profiles, documents, transcripts or
@@ -65,8 +69,7 @@ server's 187-reply matrix to `contracts/fixtures/yes-no-intent.json`;
 `intent.test.ts` requires the same reading on every row. Claude is asked only
 when the rules are unsure, with `provider_consent` and
 `outside_ai_consent.claude`, never for the memory question and never to read a
-number. Conversation turns use `CONVERSATION_PROVIDER` (blank means Claude when
-`ANTHROPIC_API_KEY` is set).
+number.
 
 Requests and responses use the existing 29 JSON schemas. Ordinary bodies are
 limited to 32 KiB and document bodies to 384 KiB, with a five-second body
