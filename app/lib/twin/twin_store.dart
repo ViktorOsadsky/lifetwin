@@ -132,6 +132,10 @@ class TwinStore extends ChangeNotifier {
 
   /// The local date (`YYYY-MM-DD`) onboarding was first completed; set once. The weekly
   /// check-in opens 7 days after it. A date, not health data.
+  String? get firstJoined => _doc['first_joined'] as String?;
+
+  /// The local date (`YYYY-MM-DD`) onboarding was first completed; set once. The weekly
+  /// check-in opens 7 days after it. A date, not health data.
   /// When the pending "Remind me later" notification fires (local wall time, ISO), if any.
   String? get remindLater {
     final v = _doc['remind_later'];
@@ -193,6 +197,8 @@ class TwinStore extends ChangeNotifier {
   Future<void> _setRemindLater(String? at) async {
     if (at != null || remindLater != null) await _save('remind_later', at ?? '');
   }
+
+  Future<void> _setFirstJoined(String day) => _save('first_joined', day);
 
   Future<void> _setFirstJoined(String day) => _save('first_joined', day);
 
