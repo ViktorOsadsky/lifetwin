@@ -170,7 +170,7 @@ void main() {
     });
 
     test(
-      'recorded demo: the Recorded demo state, live is false; only the labelled demo suggestion is offered',
+      'recorded demo: the Recorded demo state, live is false; one day gives no weekly estimate',
       () async {
         final repo = await repoWith(30);
         final store = BandStore(StubBandClient(), now: () => today)..setDemo(true);
@@ -178,49 +178,21 @@ void main() {
         expect(store.live, isFalse);
         expect(store.demoOnly, isTrue);
         final svc = BandService(repository: repo, now: () => today);
-        expect(store.week().hasEstimate, isTrue);
+        expect(store.week().hasEstimate, isFalse);
         expect(svc.suggest(store.week(), live: store.live), isNull, reason: 'not live: nothing unless demo is allowed');
       },
     );
 
-    group('the recorded demo\'s one "Demo data" suggestion', () {
+    group('the recorded demo (yesterday only)', () {
       late BandStore store;
       setUp(() => store = BandStore(StubBandClient(), now: () => today)..setDemo(true));
 
-      BandSuggestion? offer(BandService s) => s.suggest(store.week(), live: store.live, demo: store.demoOnly);
-
-      test('exactly one suggestion, labelled demo; showing it saves nothing', () async {
+      test('offers no weekly suggestion and saves nothing', () async {
         final repo = await repoWith(30);
         final s = BandService(repository: repo, now: () => today);
-        final o = offer(s)!;
-        expect(o.demo, isTrue);
-        expect(BandSuggestion.demoLabel, 'Demo data');
+        expect(s.suggest(store.week(), live: store.live, demo: store.demoOnly), isNull);
         expect(repo.profile['moderate_recreation_min_week'], 30);
         expect(repo.provenance(bandField)?.source, isNot(HistorySource.wristband));
-      });
-
-      test('confirming saves it like a live estimate (wristband source, estimated)', () async {
-        final repo = await repoWith(30);
-        final s = BandService(repository: repo, now: () => today);
-        final o = offer(s)!;
-        await s.confirm(o);
-        expect(repo.profile['moderate_recreation_min_week'], o.estimate);
-        final p = repo.provenance(bandField)!;
-        expect(p.source, HistorySource.wristband);
-        expect(p.estimated, isTrue);
-        expect(offer(s), isNull, reason: 'not offered again that week');
-      });
-
-      test('dismissing saves nothing and it is not offered again that week, only the next', () async {
-        final repo = await repoWith(30);
-        var now = today;
-        final s = BandService(repository: repo, now: () => now);
-        final o = offer(s)!;
-        s.dismiss();
-        expect(repo.profile['moderate_recreation_min_week'], 30);
-        expect(offer(s), isNull);
-        now = today.add(const Duration(days: 8));
-        expect(offer(s)?.estimate, o.estimate);
       });
 
       test('a paired band or an imported file takes priority: the demo is not the source', () {
@@ -491,13 +463,14 @@ void main() {
       expect(store.minutes, isEmpty);
     });
 
-    testWidgets('the panel, the suggestion and the read-back carry the Demo data tag', (t) async {
+    testWidgets('the demo panel says Recorded demo; a demo suggestion and its read-back carry the Demo data tag', (t) async {
       final repo = await repoWith(30);
       final store = BandStore(StubBandClient(), now: () => today)..setDemo(true);
       final svc = BandService(repository: repo, now: () => today);
       await pump(t, BandPanelScreen(store: store, service: svc, onBack: () {}, onSettings: () {}));
-      expect(find.text('Demo data'), findsOneWidget);
-      final o = svc.suggest(store.week(), live: store.live, demo: store.demoOnly)!;
+      expect(find.text('Recorded demo'), findsWidgets);
+      // The one-day demo makes no suggestion, so the screens get a labelled demo one directly.
+      const o = BandSuggestion(estimate: 40, current: 30, validDays: 6, validMinutes: 4000, demo: true);
       await pump(
         t,
         BandSuggestScreen(

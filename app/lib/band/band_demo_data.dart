@@ -5,18 +5,12 @@ import 'band_file.dart';
 String _iso(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// The recorded demo: 14 made-up days for a retired woman wearing a thigh band, the last one being
-/// YESTERDAY relative to [today] (never a future date). Dates are applied here, so the data never goes
-/// stale; each day's shape depends on its weekday and which of the two weeks it falls in.
-/// Built from `tools/build_demo_band_days.py`; every report passes [BandDayReport.fromJson].
+/// The recorded demo: one made-up day for a retired woman wearing a thigh band, dated YESTERDAY
+/// relative to [today] (never a future date). Only yesterday is shown, by owner decision; its shape
+/// comes from the second-week template for that weekday. Dates are applied here, so the data never
+/// goes stale. Built from `tools/build_demo_band_days.py`; the report passes [BandDayReport.fromJson].
 List<BandDayReport> bandDemoReports(DateTime today) {
-  return [
-    for (var back = 14; back >= 1; back--)
-      _report(
-        DateTime(today.year, today.month, today.day - back),
-        back > 7 ? 0 : 1,
-      ),
-  ];
+  return [_report(DateTime(today.year, today.month, today.day - 1), 1)];
 }
 
 BandDayReport _report(DateTime date, int week) {

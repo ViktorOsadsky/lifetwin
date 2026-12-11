@@ -18,7 +18,7 @@ import 'package:lifesim/ui/twin_appearance.dart';
 import '../checkin/daily_checkin_test.dart' show profile;
 import '../support/app_fonts.dart';
 
-// A Wednesday; the demo's last day is the Tuesday before.
+// A Wednesday; the demo's one day is the Tuesday before.
 final _now = DateTime(2026, 10, 28, 9);
 
 void main() {
@@ -94,7 +94,7 @@ void main() {
     });
   }
 
-  testWidgets('14-day demo: today numbers, 7-day strip, hourly toggle', (
+  testWidgets('one-day demo: today numbers, 7-day strip, hourly toggle', (
     t,
   ) async {
     final (store, svc) = await demoPanel();
@@ -109,10 +109,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Stood up ${d.standUps} times'), findsOneWidget);
-    expect(find.text('Demo data'), findsOneWidget);
+    expect(find.text('Recorded demo'), findsWidgets);
     expect(find.textContaining('oming soon'), findsNothing);
     expect(find.textContaining('Heart rate'), findsNothing);
-    expect(find.text('Mochi has a suggestion'), findsOneWidget);
+    expect(find.text('Mochi has a suggestion'), findsNothing);
+    expect(find.text('Wear it on your leg 4 days to get a weekly number.'), findsOneWidget);
 
     final strip = find.byType(BandWeekStrip);
     expect(strip, findsOneWidget);
@@ -164,13 +165,12 @@ void main() {
   );
 
   test(
-    'semantics summaries name the highest, lowest, today and the busiest hour',
+    'semantics summaries: one worn day cannot be compared; today and the busiest hour are named',
     () async {
       final store = BandStore(StubBandClient(), now: () => _now)..setDemo(true);
       final w = store.week();
       final summary = weekSummary(w.days);
-      expect(summary, startsWith('Steps this week: highest '));
-      expect(summary, contains('lowest '));
+      expect(summary, startsWith('Steps this week: not enough worn days to compare.'));
       expect(summary, contains('Today ${groupThousands(w.days.last.steps)}.'));
       expect(
         hourlySummary(w.days.last, sitting: false),
@@ -188,7 +188,7 @@ void main() {
     final (store, svc) = await demoPanel();
     await show(t, store, svc);
     expect(
-      find.bySemanticsLabel(RegExp(r'^Steps this week: highest')),
+      find.bySemanticsLabel(RegExp(r'^Steps this week: not enough worn days')),
       findsOneWidget,
     );
     expect(
@@ -204,7 +204,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('the suggestion card still opens', (t) async {
+  testWidgets('the one-day demo shows no suggestion card', (t) async {
     final (store, svc) = await demoPanel();
     var used = 0;
     t.view.physicalSize = const Size(402, 874);
@@ -223,9 +223,8 @@ void main() {
       ),
     );
     await t.pump();
-    await t.ensureVisible(find.text('Mochi has a suggestion'));
-    await t.tap(find.text('Mochi has a suggestion'));
-    expect(used, 1);
+    expect(find.text('Mochi has a suggestion'), findsNothing);
+    expect(used, 0);
   });
 
   for (final scale in [1.0, 1.6]) {
@@ -270,7 +269,7 @@ void main() {
       await t.pumpAndSettle();
       expect((store.client as StubBandClient).scans, 0);
       expect(store.demo, isTrue);
-      expect(find.text('Demo data'), findsOneWidget);
+      expect(find.text('Recorded demo'), findsWidgets);
       expect(find.textContaining('oming soon'), findsNothing);
       expect(t.takeException(), isNull);
     });
