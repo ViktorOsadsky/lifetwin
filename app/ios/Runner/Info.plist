@@ -8,6 +8,22 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
 	<string>LifeTwin</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>LifeTwin band report</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.json</string>
+				<string>com.lifetwin.band-day</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,25 +40,9 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
-	<key>CFBundleDocumentTypes</key>
-	<array><dict>
-		<key>CFBundleTypeName</key><string>LifeTwin band report</string>
-		<key>CFBundleTypeRole</key><string>Viewer</string>
-		<key>LSHandlerRank</key><string>Alternate</string>
-		<key>LSItemContentTypes</key><array><string>public.json</string><string>com.lifetwin.band-day</string></array>
-	</dict></array>
-	<key>UTExportedTypeDeclarations</key>
-	<array><dict>
-		<key>UTTypeIdentifier</key><string>com.lifetwin.band-day</string>
-		<key>UTTypeDescription</key><string>LifeTwin band report</string>
-		<key>UTTypeConformsTo</key><array><string>public.json</string></array>
-		<key>UTTypeTagSpecification</key><dict>
-			<key>public.filename-extension</key><array><string>lifetwinband</string></array>
-			<key>public.mime-type</key><string>application/vnd.lifetwin.band+json</string>
-		</dict>
-	</dict></array>
-	<key>LSSupportsOpeningDocumentsInPlace</key><true/>
 	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSAppTransportSecurity</key>
 	<dict>
@@ -51,14 +51,14 @@
 	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>LifeTwin uses the camera only when you choose to scan a health document. The text is read on your phone; the picture is not kept.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>LifeTwin listens only while the Talk button is on, so you can answer questions by speaking instead of typing.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>LifeTwin reads your activity, workouts, sleep, weight and blood pressure so you don't have to type them. You confirm every value before it is used.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>LifeTwin does not write to Apple Health.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>LifeSim connects to a development server on your local network.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>LifeTwin listens only while the Talk button is on, so you can answer questions by speaking instead of typing.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -98,6 +98,28 @@
 		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTypeDescription</key>
+			<string>LifeTwin band report</string>
+			<key>UTTypeIdentifier</key>
+			<string>com.lifetwin.band-day</string>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>lifetwinband</string>
+				</array>
+				<key>public.mime-type</key>
+				<string>application/vnd.lifetwin.band+json</string>
+			</dict>
+		</dict>
 	</array>
 </dict>
 </plist>
